@@ -1,0 +1,53 @@
+name: wechat-article-publisher
+version: 1.0.0
+description: |
+  Publish Markdown articles to WeChat Official Account drafts using wenyan-cli.
+  Converts Markdown with code blocks to WeChat format with themes and syntax highlighting.
+
+  Works across NanoClaw, Claude Code, OpenClaw, and Codex platforms.
+
+author: stephanz1101
+repository: https://github.com/stephanz1101/nanoclaw-skill-wechat-article-publisher
+
+compatibility:
+  platforms:
+    - nanoclaw
+    - claude-code
+    - openclaw
+    - codex
+
+  requirements:
+    - Node.js >= 14
+    - npm or yarn
+    - WeChat Official Account with API access
+    - wenyan-cli (installed via npm)
+
+dependencies:
+  npm:
+    - "@wenyan-md/cli": "latest"
+
+environment_variables:
+  required:
+    - WECHAT_APP_ID: "WeChat Official Account App ID (from mp.weixin.qq.com)"
+    - WECHAT_APP_SECRET: "WeChat Official Account App Secret"
+  optional:
+    - HTTP_PROXY: "HTTP proxy URL if needed (e.g., http://127.0.0.1:7897)"
+    - HTTPS_PROXY: "HTTPS proxy URL if needed (e.g., http://127.0.0.1:7897)"
+
+triggers:
+  - "publish to wechat"
+  - "upload to wechat official account"
+  - "send to wechat drafts"
+  - "convert markdown to wechat"
+
+tags:
+  - publishing
+  - wechat
+  - markdown
+  - content-management
+  - automation
+
+examples:
+  - "Publish my article.md to WeChat Official Account"
+  - "Upload this blog post to WeChat drafts with lapis theme"
+  - "Convert technical-guide.md to WeChat format and publish"

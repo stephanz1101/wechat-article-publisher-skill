@@ -1,0 +1,293 @@
+{
+  "skill_name": "wechat-article-publisher",
+  "version": "1.0.0",
+  "description": "Test cases for WeChat Official Account article publishing skill",
+  "test_cases": [
+    {
+      "id": "basic-publish",
+      "description": "Basic article publishing with valid frontmatter",
+      "user_input": "Publish my article.md to WeChat Official Account",
+      "expected_behavior": [
+        "Check if wenyan-cli is installed",
+        "Verify article has frontmatter with title and cover",
+        "Check WECHAT_APP_ID and WECHAT_APP_SECRET are set",
+        "Get current public IP and remind user to whitelist it",
+        "Run wenyan publish command with default lapis theme",
+        "Confirm success and provide next steps (visit mp.weixin.qq.com)"
+      ],
+      "prerequisites": {
+        "files": [
+          {
+            "path": "article.md",
+            "content": "---\ntitle: Test Article\ncover: ./cover.jpg\n---\n\n# Test\n\nContent here."
+          },
+          {
+            "path": "cover.jpg",
+            "exists": true
+          }
+        ],
+        "env_vars": {
+          "WECHAT_APP_ID": "wx_test_id",
+          "WECHAT_APP_SECRET": "test_secret"
+        }
+      }
+    },
+    {
+      "id": "custom-theme",
+      "description": "Publishing with custom theme and code highlighting",
+      "user_input": "Upload technical-guide.md to WeChat with monokai code theme",
+      "expected_behavior": [
+        "Detect request for custom code theme",
+        "Use appropriate theme for technical content (lapis recommended)",
+        "Run wenyan publish with -c monokai flag",
+        "Verify code blocks are properly highlighted"
+      ],
+      "prerequisites": {
+        "files": [
+          {
+            "path": "technical-guide.md",
+            "content": "---\ntitle: Technical Guide\ncover: ./tech-cover.jpg\n---\n\n```javascript\nconst x = 1;\n```"
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing-frontmatter",
+      "description": "Handle article without frontmatter",
+      "user_input": "Publish blog-post.md to WeChat",
+      "expected_behavior": [
+        "Detect missing frontmatter",
+        "Extract title from first heading or ask user",
+        "Ask user for cover image or suggest default",
+        "Add frontmatter to article",
+        "Proceed with publishing"
+      ],
+      "prerequisites": {
+        "files": [
+          {
+            "path": "blog-post.md",
+            "content": "# My Blog Post\n\nContent without frontmatter."
+          }
+        ]
+      }
+    },
+    {
+      "id": "missing-credentials",
+      "description": "Handle missing WeChat credentials",
+      "user_input": "Publish article.md to WeChat Official Account",
+      "expected_behavior": [
+        "Check for WECHAT_APP_ID and WECHAT_APP_SECRET",
+        "Detect they are not set",
+        "Provide clear instructions on how to get credentials from mp.weixin.qq.com",
+        "Show how to export environment variables",
+        "Do not proceed with publishing until credentials are set"
+      ],
+      "prerequisites": {
+        "env_vars": {
+          "WECHAT_APP_ID": null,
+          "WECHAT_APP_SECRET": null
+        }
+      }
+    },
+    {
+      "id": "wenyan-not-installed",
+      "description": "Handle wenyan-cli not installed",
+      "user_input": "Upload my article to WeChat drafts",
+      "expected_behavior": [
+        "Check if wenyan-cli is installed (wenyan --version)",
+        "Detect it's not installed",
+        "Install wenyan-cli globally: npm install -g @wenyan-md/cli",
+        "Verify installation succeeded",
+        "Proceed with publishing"
+      ],
+      "prerequisites": {
+        "commands": {
+          "wenyan": {
+            "installed": false
+          }
+        }
+      }
+    },
+    {
+      "id": "ip-whitelist-reminder",
+      "description": "Remind user about IP whitelist",
+      "user_input": "Publish article.md to WeChat",
+      "expected_behavior": [
+        "Get current public IP using curl ifconfig.me",
+        "Display the IP to user",
+        "Remind user to add this IP to WeChat backend whitelist",
+        "Provide exact location: mp.weixin.qq.com → Settings → Basic Config → IP Whitelist",
+        "Proceed with publishing"
+      ]
+    },
+    {
+      "id": "cover-image-missing",
+      "description": "Handle missing cover image file",
+      "user_input": "Publish article.md to WeChat",
+      "expected_behavior": [
+        "Check if cover image exists",
+        "Detect file not found",
+        "Suggest using a default cover or ask user for alternative",
+        "Update frontmatter with valid cover path",
+        "Proceed with publishing"
+      ],
+      "prerequisites": {
+        "files": [
+          {
+            "path": "article.md",
+            "content": "---\ntitle: Test\ncover: ./missing-cover.jpg\n---\n\nContent"
+          },
+          {
+            "path": "missing-cover.jpg",
+            "exists": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "batch-publishing",
+      "description": "Publish multiple articles in batch",
+      "user_input": "Publish all articles in the articles/ folder to WeChat",
+      "expected_behavior": [
+        "Find all .md files in articles/ directory",
+        "Verify each has valid frontmatter",
+        "Publish articles one by one",
+        "Add sleep delay between requests to avoid rate limiting",
+        "Report success/failure for each article"
+      ],
+      "prerequisites": {
+        "files": [
+          {
+            "path": "articles/post1.md",
+            "content": "---\ntitle: Post 1\ncover: ./cover1.jpg\n---\n\nContent 1"
+          },
+          {
+            "path": "articles/post2.md",
+            "content": "---\ntitle: Post 2\ncover: ./cover2.jpg\n---\n\nContent 2"
+          }
+        ]
+      }
+    },
+    {
+      "id": "proxy-configuration",
+      "description": "Handle proxy configuration for network access",
+      "user_input": "Publish article.md to WeChat using my proxy",
+      "expected_behavior": [
+        "Ask user for proxy URL or detect from environment",
+        "Export HTTP_PROXY and HTTPS_PROXY",
+        "Verify WeChat API is accessible through proxy",
+        "Proceed with publishing"
+      ]
+    },
+    {
+      "id": "theme-selection",
+      "description": "Help user choose appropriate theme",
+      "user_input": "What theme should I use for my technical blog post?",
+      "expected_behavior": [
+        "Explain available themes: lapis, phycat, default, orange, purple",
+        "Recommend lapis for technical content (blue elegant)",
+        "Recommend phycat for blogs/essays (green fresh)",
+        "Show code highlight theme options",
+        "Provide example command with recommended theme"
+      ]
+    },
+    {
+      "id": "error-ip-whitelist",
+      "description": "Handle IP whitelist error",
+      "user_input": "I got error: 40164: invalid ip X.X.X.X, not in whitelist",
+      "expected_behavior": [
+        "Recognize IP whitelist error",
+        "Get current public IP",
+        "Provide step-by-step instructions to add IP to whitelist",
+        "Explain where to find IP whitelist in WeChat backend",
+        "Suggest waiting 1-2 minutes after adding IP"
+      ]
+    },
+    {
+      "id": "verify-success",
+      "description": "Verify successful publication",
+      "user_input": "How do I check if my article was published successfully?",
+      "expected_behavior": [
+        "Explain success message: 发布成功，Media ID: [media_id]",
+        "Provide steps to verify in WeChat backend",
+        "Direct user to 草稿箱 (Drafts) section",
+        "Explain how to preview and publish from drafts"
+      ]
+    },
+    {
+      "id": "platform-compatibility",
+      "description": "Explain cross-platform usage",
+      "user_input": "Can I use this skill in OpenClaw?",
+      "expected_behavior": [
+        "Confirm skill works across NanoClaw, Claude Code, OpenClaw, and Codex",
+        "Explain all platforms use same wenyan-cli tool",
+        "Workflow is identical across platforms",
+        "Provide platform-specific invocation examples if needed"
+      ]
+    },
+    {
+      "id": "troubleshooting-network",
+      "description": "Troubleshoot network connectivity issues",
+      "user_input": "Publishing fails with 'fetch failed' error",
+      "expected_behavior": [
+        "Check internet connection: ping api.weixin.qq.com",
+        "Test WeChat API accessibility: curl -I https://api.weixin.qq.com",
+        "Suggest using proxy if needed",
+        "Check firewall rules for outbound HTTPS",
+        "Provide alternative solutions"
+      ]
+    },
+    {
+      "id": "cover-image-specs",
+      "description": "Provide cover image recommendations",
+      "user_input": "What size should my cover image be?",
+      "expected_behavior": [
+        "Recommend aspect ratio: 1080×864 (5:4)",
+        "Suggest format: JPG or PNG",
+        "Recommend size: < 2MB",
+        "Explain importance of high quality for mobile displays",
+        "Provide example of creating/downloading default cover"
+      ]
+    }
+  ],
+  "success_criteria": {
+    "skill_triggers": [
+      "User mentions 'publish to wechat'",
+      "User mentions 'wechat official account'",
+      "User mentions 'upload to wechat'",
+      "User mentions 'wechat drafts'",
+      "User mentions 'convert markdown to wechat'"
+    ],
+    "required_checks": [
+      "Verify wenyan-cli installation",
+      "Check for WeChat credentials",
+      "Validate article frontmatter",
+      "Confirm cover image exists",
+      "Get and display public IP",
+      "Remind about IP whitelist"
+    ],
+    "error_handling": [
+      "Missing credentials: provide clear setup instructions",
+      "Missing frontmatter: add it or guide user",
+      "Missing cover: suggest default or ask user",
+      "Network issues: suggest proxy or troubleshooting",
+      "IP whitelist: provide exact steps to fix"
+    ],
+    "user_experience": [
+      "Clear step-by-step guidance",
+      "Proactive error prevention",
+      "Helpful error messages with solutions",
+      "Success confirmation with next steps",
+      "Platform-agnostic instructions"
+    ]
+  },
+  "notes": [
+    "Skill should work identically across NanoClaw, Claude Code, OpenClaw, and Codex",
+    "All platforms use wenyan-cli as the underlying tool",
+    "Environment variables are the primary configuration method",
+    "IP whitelist is a common gotcha - always remind users",
+    "Cover image issues are frequent - validate early",
+    "Rate limiting can occur with batch publishing - add delays",
+    "Proxy configuration may be needed in some regions"
+  ]
+}
